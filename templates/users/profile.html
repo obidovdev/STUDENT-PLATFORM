@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — {{ request.user.username }}{% endblock %}
+
+{% block nav_items %}
+  <a href="{% url 'profile' %}" class="is-active">Profile</a>
+  <a href="{% url 'lessons' %}">Lessons</a>
+  {% if request.user.role == 'teacher' %}
+    <a href="{% url 'teacher_dashboard' %}">Teacher Panel</a>
+  {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .profile-cover {
+    height: 104px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(10, 132, 255, 0.22), rgba(94, 92, 230, 0.16));
+    border: 1px solid var(--border-hairline);
+  }
+
+  .profile-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 12px;
+    margin-top: -38px;
+    margin-bottom: 22px;
+  }
+
+  .profile-user {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--bg-elevated);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-card);
+    flex-shrink: 0;
+  }
+
+  .profile-avatar--fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 42px;
+  }
+
+  .profile-name {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .role-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-transform: capitalize;
+  }
+
+  .profile-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 42px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-bottom: 5px;
+  }
+
+  .stat-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stat-val--num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .about-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    margin-bottom: 22px;
+  }
+
+  .about-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-hairline);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .rows-stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+  }
+
+  .item-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .item-meta {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 3px;
+  }
+
+  .status-present {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+  }
+
+  .empty-box {
+    padding: 22px;
+    text-align: center;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 760px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .profile-name-row,
+    .profile-actions {
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="profile-wrap">
+    <section class="macos-sheet">
+      <div class="profile-cover"></div>
+
+      <div class="profile-head">
+        <div class="profile-user">
+          {% if request.user.profile_image %}
+            <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}" class="profile-avatar">
+          {% else %}
+            <div class="profile-avatar profile-avatar--fallback">
+              {{ request.user.username|slice:":1"|upper }}
+            </div>
+          {% endif %}
+
+          <div>
+            <div class="profile-name-row">
+              <h1 class="profile-name">
+                {% if request.user.first_name or request.user.last_name %}
+                  {{ request.user.first_name }} {{ request.user.last_name }}
+                {% else %}
+                  {{ request.user.username }}
+                {% endif %}
+              </h1>
+              <span class="role-pill">{{ request.user.role }}</span>
+            </div>
+            <div class="profile-sub font-mono">
+              @{{ request.user.username }} · {{ request.user.email }}
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <a href="{% url 'edit_profile' %}" class="btn">Edit Profile</a>
+          {% if request.user.role == 'teacher' %}
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn--primary">Teacher Panel</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Full Name</div>
+          <div class="stat-val">
+            {% if request.user.first_name or request.user.last_name %}
+              {{ request.user.first_name }} {{ request.user.last_name }}
+            {% else %}
+              <span style="color: var(--text-tertiary);">Not set</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Email</div>
+          <div class="stat-val font-mono" style="font-size: 13px;">{{ request.user.email }}</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Joined</div>
+          <div class="stat-val">{{ request.user.created_at|date:"d M Y" }}</div>
+        </div>
+
+        {% if request.user.role == 'student' %}
+          <div class="stat-box">
+            <div class="stat-label">Attended Lessons</div>
+            <div class="stat-val stat-val--num font-mono">{{ attended_count }}</div>
+          </div>
+        {% else %}
+          <div class="stat-box">
+            <div class="stat-label">Created Lessons</div>
+            <div class="stat-val stat-val--num font-mono">{{ lessons_count }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if request.user.about %}
+        <div class="about-box">
+          <div class="stat-label">About</div>
+          <div class="about-text">{{ request.user.about }}</div>
+        </div>
+      {% endif %}
+
+      {% if request.user.role == 'student' %}
+        <div class="section-bar">
+          <h2 class="section-title">Attended Lessons</h2>
+          <a href="{% url 'lessons' %}" style="font-size: 13px;">All Lessons →</a>
+        </div>
+
+        <div class="rows-stack">
+          {% for item in attended_lessons %}
+            <div class="item-row">
+              <div>
+                <div class="item-title">{{ item.lesson.title }}</div>
+                <div class="item-meta font-mono">
+                  @{{ item.lesson.teacher.username }} · {{ item.lesson.created_at|date:"d.m.Y H:i" }}
+                </div>
+              </div>
+              <span class="status-present font-mono">Present</span>
+            </div>
+          {% empty %}
+            <div class="empty-box">No attended lessons yet.</div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="section-bar">
+          <h2 class="section-title">Recent Lessons</h2>
+          <a href="{% url 'teacher_dashboard' %}" style="font-size: 13px;">Manage All →</a>
+        </div>
+
+        <div class="rows-stack">
+          {% for lesson in recent_lessons %}
+            <div class="item-row">
+              <div>
+                <div class="item-title">{{ lesson.title }}</div>
+                <div class="item-meta font-mono">{{ lesson.created_at|date:"d.m.Y H:i" }}</div>
+              </div>
+              <a href="{% url 'attendance' lesson.id %}" class="btn">Present</a>
+            </div>
+          {% empty %}
+            <div class="empty-box">No lessons created yet.</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

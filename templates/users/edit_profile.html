@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block nav_items %}
+  <a href="{% url 'profile' %}" class="is-active">Profile</a>
+  <a href="{% url 'lessons' %}">Lessons</a>
+  {% if request.user.role == 'teacher' %}
+    <a href="{% url 'teacher_dashboard' %}">Teacher Panel</a>
+  {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .edit-form-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .form-field input[type="text"],
+  .form-field textarea,
+  .form-field input[type="file"] {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .form-errors {
+    font-size: 12.5px;
+    color: var(--danger-text);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="macos-sheet" style="max-width: 600px; margin: 0 auto;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px;">
+      <div>
+        <h1 style="margin: 0; font-size: 21px; font-weight: 600;">Edit Profile</h1>
+        <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary);">Update your personal information and avatar</p>
+      </div>
+      <a href="{% url 'profile' %}" class="btn">Cancel</a>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding: 14px; border-radius: var(--radius-md); background: var(--bg-subtle);">
+      {% if request.user.profile_image %}
+        <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong);">
+      {% else %}
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: var(--accent);">
+          {{ request.user.username|slice:":1"|upper }}
+        </div>
+      {% endif %}
+      <div>
+        <div style="font-weight: 600;">@{{ request.user.username }}</div>
+        <div class="font-mono" style="font-size: 12.5px; color: var(--text-secondary);">{{ request.user.email }}</div>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="edit-form-grid">
+      {% csrf_token %}
+
+      <div class="form-field">
+        <label for="{{ profile_form.first_name.id_for_label }}">First Name</label>
+        {{ profile_form.first_name }}
+        {% if profile_form.first_name.errors %}
+          <div class="form-errors">{{ profile_form.first_name.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-field">
+        <label for="{{ profile_form.last_name.id_for_label }}">Last Name</label>
+        {{ profile_form.last_name }}
+        {% if profile_form.last_name.errors %}
+          <div class="form-errors">{{ profile_form.last_name.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-field">
+        <label for="{{ profile_form.profile_image.id_for_label }}">Profile Image</label>
+        {{ profile_form.profile_image }}
+        {% if profile_form.profile_image.errors %}
+          <div class="form-errors">{{ profile_form.profile_image.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-field">
+        <label for="{{ profile_form.about.id_for_label }}">About</label>
+        {{ profile_form.about }}
+        {% if profile_form.about.errors %}
+          <div class="form-errors">{{ profile_form.about.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 6px;">
+        <button type="submit" class="btn btn--primary">Save Changes</button>
+        <a href="{% url 'profile' %}" class="btn">Back to Profile</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

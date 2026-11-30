@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Lessons{% endblock %}
+
+{% block nav_items %}
+  <a href="{% url 'profile' %}">Profile</a>
+  <a href="{% url 'lessons' %}" class="is-active">Lessons</a>
+  {% if request.user.role == 'teacher' %}
+    <a href="{% url 'teacher_dashboard' %}">Teacher Panel</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="macos-sheet">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+      <div>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600;">Lessons</h1>
+        <p style="margin: 4px 0 0; color: var(--text-secondary); font-size: 13.5px;">All available lessons</p>
+      </div>
+      {% if request.user.role == 'teacher' %}
+        <a href="{% url 'teacher_dashboard' %}" class="btn btn--primary">Create Lesson</a>
+      {% endif %}
+    </div>
+
+    <div style="display: grid; gap: 12px;">
+      {% for lesson in lessons %}
+        <div class="macos-card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <div style="font-weight: 600; font-size: 15.5px;">{{ lesson.title }}</div>
+            {% if lesson.description %}
+              <div style="color: var(--text-secondary); font-size: 13.5px; margin-top: 2px;">{{ lesson.description }}</div>
+            {% endif %}
+            <div style="color: var(--text-tertiary); font-size: 12.5px; margin-top: 4px;">
+              Teacher: <span class="font-mono">{{ lesson.teacher.username }}</span> · {{ lesson.created_at|date:"d.m.Y H:i" }}
+            </div>
+          </div>
+
+          {% if request.user.role == 'teacher' and lesson.teacher == request.user %}
+            <a href="{% url 'attendance' lesson.id %}" class="btn">Mark Attendance</a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p style="color: var(--text-secondary); margin: 0;">No lessons available.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

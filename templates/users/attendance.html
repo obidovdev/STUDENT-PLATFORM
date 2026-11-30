@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance — {{ lesson.title }}{% endblock %}
+
+{% block nav_items %}
+  <a href="{% url 'profile' %}">Profile</a>
+  <a href="{% url 'lessons' %}">Lessons</a>
+  <a href="{% url 'teacher_dashboard' %}" class="is-active">Teacher Panel</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .att-wrap {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  .att-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .att-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .att-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .att-count {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .filter-tab {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background-color 0.15s var(--ease-macos), color 0.15s var(--ease-macos), border-color 0.15s var(--ease-macos);
+  }
+
+  .filter-tab:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle-hover);
+  }
+
+  .filter-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .student-list {
+    display: grid;
+    gap: 9px;
+  }
+
+  .student-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease-macos), border-color 0.15s var(--ease-macos);
+  }
+
+  .student-item:hover {
+    background: var(--bg-subtle-hover);
+    border-color: var(--border-strong);
+  }
+
+  .student-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .student-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .course-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .course-chip--muted {
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .student-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .att-check {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .att-empty {
+    padding: 24px;
+    text-align: center;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+
+  .att-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-hairline);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="att-wrap">
+    <section class="macos-sheet">
+      <div class="att-header">
+        <div>
+          <h1 class="att-title">{{ lesson.title }}</h1>
+          <p class="att-sub">Qatnashgan o‘quvchilarni belgilang (Present)</p>
+        </div>
+        <span class="att-count font-mono">{{ students|length }} ta student</span>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Kurs bo‘yicha filtr">
+        <a href="{% url 'attendance' lesson.id %}" class="filter-tab {% if not course_filter %}is-active{% endif %}">
+          Barchasi
+        </a>
+        <a href="{% url 'attendance' lesson.id %}?course=2" class="filter-tab {% if course_filter == '2' %}is-active{% endif %}">
+          2-kurs (25)
+        </a>
+        <a href="{% url 'attendance' lesson.id %}?course=3" class="filter-tab {% if course_filter == '3' %}is-active{% endif %}">
+          3-kurs (24)
+        </a>
+        <a href="{% url 'attendance' lesson.id %}?course=4" class="filter-tab {% if course_filter == '4' %}is-active{% endif %}">
+          4-kurs (23)
+        </a>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="student-list">
+          {% for student in students %}
+            <label class="student-item">
+              <div>
+                <div class="student-top">
+                  <span class="student-name">
+                    {% if student.first_name or student.last_name %}
+                      {{ student.first_name }} {{ student.last_name }}
+                    {% else %}
+                      {{ student.username }}
+                    {% endif %}
+                  </span>
+
+                  {% if student.course %}
+                    <span class="course-chip">{{ student.course }}-kurs</span>
+                  {% else %}
+                    <span class="course-chip course-chip--muted">Kurs aniqlanmagan</span>
+                  {% endif %}
+                </div>
+
+                <div class="student-meta font-mono">
+                  {{ student.username }} · {{ student.email }}
+                </div>
+              </div>
+
+              <input
+                type="checkbox"
+                name="present_students"
+                value="{{ student.id }}"
+                class="att-check"
+                {% if student.id in present_ids %}checked{% endif %}
+              >
+            </label>
+          {% empty %}
+            <div class="att-empty">Tanlangan kurs bo‘yicha studentlar topilmadi.</div>
+          {% endfor %}
+        </div>
+
+        <div class="att-footer">
+          <button type="submit" class="btn btn--primary">Saqlash</button>
+          <a href="{% url 'teacher_dashboard' %}" class="btn">Orqaga</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

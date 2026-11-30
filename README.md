@@ -7,7 +7,7 @@ Role-based student profile management, lesson scheduling, and course-filtered at
 - **Role-Based Access Control (`CustomUser`)**: UUID primary keys, explicit `teacher` and `student` roles, and view-level authorization guards.
 - **Asynchronous OTP Flow**: Background OTP email delivery via **Celery** and **Redis** paired with `UserOTP` verification.
 - **Teacher Workflow**: Lesson creation, session listing, and direct transition into per-lesson attendance management.
-- **Student Filtering & Course Resolution**: Infers course level (`4` -> 4-kurs, `3` -> 3-kurs, `2` -> 2-kurs) from student usernames and filters student lists on attendance views. Saving a filtered roster updates only the displayed student subset while preserving existing records for other courses.
+- **Student Filtering & Course Resolution**: Infers course level (`4` -> 4-Course, `3` -> 3-Course, `2` -> 2-Course) from student usernames and filters student lists on attendance views. Saving a filtered roster updates only the displayed student subset while preserving existing records for other courses.
 - **Student Profile & History**: Dedicated profile and edit views, avatar support, and attended lesson records.
 - **Batch Student Onboarding (`import_students`)**: Idempotent management command for bulk student creation with duplicate checks and configurable limits.
 
@@ -21,7 +21,7 @@ Role-based student profile management, lesson scheduling, and course-filtered at
 ## Repository Layout
 
 ```text
-├── config/                  # Settings URL routing and Celery app
+├── config/                 
 ├── templates/
 │   └── users/
 │       ├── profile.html
@@ -32,8 +32,8 @@ Role-based student profile management, lesson scheduling, and course-filtered at
 │   ├── management/
 │   │   └── commands/
 │   │       └── import_students.py
-│   ├── models.py            # CustomUser UserOTP Lesson Attendance
-│   ├── views.py             # Auth profile teacher attendance endpoints
+│   ├── models.py            
+│   ├── views.py            
 │   ├── forms.py
 │   ├── service.py           
 │   └── urls.py
